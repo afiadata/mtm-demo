@@ -141,6 +141,57 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;padd
 .panel + .panel{margin-top:14px}
 .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .ph h3{margin:0;color:var(--teal)}
+
+/* v1.1 additions */
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-2)}
+.btn:disabled{opacity:.4;cursor:default}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px}
+.sl .slh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.sl output{font-weight:700;color:var(--teal)}
+.sl .nm{font-weight:400;color:#a9b5b6;font-style:italic}
+.sl input[type=range]{width:100%;accent-color:var(--coral)}
+.sl input.unset{opacity:.35}
+#changeLine{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.chg{font-size:13px;border-radius:8px;padding:6px 10px}
+.chg.ok{background:#e6f3ec;color:var(--ok)}
+.chg.warn{background:var(--high-soft);color:var(--high)}
+.chg.info{background:var(--teal-soft);color:var(--teal)}
+.tag.new{background:var(--coral);color:#fff}
+.whyd{margin-top:8px;font-size:13px}
+.whyd summary{cursor:pointer;color:var(--teal-2);font-weight:600}
+table.why{border-collapse:collapse;width:100%;margin:8px 0 6px;font-size:13px}
+table.why th,table.why td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.why th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:var(--bg)}
+.next{font-size:13px;color:var(--ink);background:var(--bg);border-radius:8px;padding:6px 10px}
+.drp .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.drp .foot .src{margin:0}
+.btn.apply{border-color:var(--coral);color:#9a4b2f}
+.btn.apply:hover{background:var(--coral-soft)}
+.seg{display:inline-flex;border:1px solid var(--teal-line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--teal);font:600 12.5px var(--font);padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--teal);color:#fff}
+.ba{border-color:var(--coral)}
+.bagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;font-size:13.5px}
+.bagrid .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+.steps{margin:0;padding-left:18px}
+.steps li{margin-bottom:3px}
+.bacmp{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.bacmp span:first-child{width:50px;font-size:12.5px;color:var(--muted)}
+.small{font-size:12.5px;margin-top:5px}
+.small.ok{color:var(--ok)}
+.small.warn{color:var(--high)}
+.gtop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.gstep{font-size:12.5px;font-weight:700;color:var(--teal);white-space:nowrap}
+.gprog{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.gprog i{display:block;height:100%;background:var(--coral)}
+.gcard{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.gcard p,.gcard li{font-size:14px}
+.gq{font-size:15px;margin-bottom:8px}
+.gcard table.why{background:#fff}
+.reveal{margin-top:10px}
+.gnav{display:flex;justify-content:space-between;margin-top:10px}
 </style>
 </head>
 <body>
@@ -149,7 +200,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;padd
     <div class="brand"><b>afiadata Kenya · for medics by medics</b><span class="pill">Interactive demo</span></div>
     <div class="hero">
       <h1>Medication Therapy Management: <span>see the review</span> before it reaches your patients</h1>
-      <p>Pick a patient with diabetes, hypertension or heart disease, or enter your own values. The simulator works out kidney function and risk scores, shows which measurements are still missing, and lists the drug-related problems a pharmacist would act on. Change any value and watch the recommendations shift.</p>
+      <p>Pick a patient with diabetes, hypertension or heart disease, or enter your own values. The simulator works out kidney function and risk scores, shows which measurements are still missing, and lists the drug-related problems a pharmacist would act on. Drag the what-if sliders, ask <i>why</i> a problem was flagged, apply a recommendation and see what changes, or switch to guided review and test yourself.</p>
     </div>
   </div>
 </header>
@@ -164,6 +215,11 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;padd
       </div>
       <div>
         <div class="panel">
+          <div class="ph"><h3>What if…?</h3><span class="mrole">Drag a value and watch the problems appear or clear</span></div>
+          <div class="sliders" id="sliders"></div>
+          <div id="changeLine"></div>
+        </div>
+        <div class="panel">
           <div class="ph"><h3>Calculated parameters</h3></div>
           <div class="tiles" id="tiles"></div>
           <div id="divNote"></div>
@@ -172,10 +228,16 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;padd
           <div class="ph"><h3>Parameter completeness</h3><span class="mrole">What still needs measuring before a safe review</span></div>
           <div class="comp" id="comp"></div>
         </div>
+        <div class="panel ba" id="baPanel" hidden></div>
         <div class="panel">
-          <div class="ph"><h3>Drug-related problems</h3><div class="chips" id="drpFilter" style="margin:0"></div></div>
-          <div class="sumrow" id="sumrow"></div>
-          <div class="drps" id="drps"></div>
+          <div class="ph"><h3>Drug-related problems</h3>
+            <div class="seg" role="tablist"><button class="on" data-mode="list" type="button">All problems</button><button data-mode="guided" type="button">Guided review</button></div>
+          </div>
+          <div id="listView">
+            <div class="ph" style="margin-bottom:6px"><div class="sumrow" id="sumrow" style="margin:0"></div><div class="chips" id="drpFilter" style="margin:0"></div></div>
+            <div class="drps" id="drps"></div>
+          </div>
+          <div id="guidedView" hidden></div>
           <p class="mrole" style="margin:12px 0 0">Problems are classified with the PCNE system: <b>P1</b> effectiveness, <b>P2</b> safety; causes <b>C1</b> drug selection, <b>C3</b> dose selection, <b>C7</b> patient-related.</p>
         </div>
       </div>
@@ -185,17 +247,18 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;padd
 <footer><div class="wrap">© AfiaData Kenya · Want this built into your facility's workflow? <a href="https://afiadata.org">afiadata.org</a></div></footer>
 <script src="mtm-engine.js"></script>
 <script>
-const {DISEASES, LABS, CONDS, MEDS, PLAB, CASES, DOM, CAUSE, DZL, isNum, r0, r1, gStage, aStage, derive, analyse, requiredParams} = MTMEngine;
+const {LABS, CONDS, MEDS, PLAB, CASES, DOM, CAUSE, DZL, isNum, r0, r1, gStage, aStage, derive, analyseFull, requiredParams, applyFix} = MTMEngine;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Form ---------- */
 function buildForm(){
   let h = "";
   for (const grp of LABS){
     h += `<fieldset><legend>${grp.g}</legend><div class="fields">`;
     for (const f of grp.f){
-      if (f.type==="sex"){
-        h += `<div class="fld"><label for="i_sex">${f.l}</label><div class="in"><select id="i_sex"><option value="F">Female</option><option value="M">Male</option></select></div></div>`;
-      } else {
-        h += `<div class="fld"><label for="i_${f.id}">${f.l}</label><div class="in"><input type="number" inputmode="decimal" id="i_${f.id}" step="${f.st||'1'}" min="0"><span class="u">${f.u}</span></div></div>`;
-      }
+      if (f.type==="sex") h += `<div class="fld"><label for="i_sex">${f.l}</label><div class="in"><select id="i_sex"><option value="F">Female</option><option value="M">Male</option></select></div></div>`;
+      else h += `<div class="fld"><label for="i_${f.id}">${f.l}</label><div class="in"><input type="number" inputmode="decimal" id="i_${f.id}" step="${f.st||'1'}" min="0"><span class="u">${f.u}</span></div></div>`;
     }
     h += `</div></fieldset>`;
   }
@@ -209,46 +272,180 @@ function buildForm(){
     }
     h += `</fieldset>`;
   }
-  const fs = document.getElementById("fieldsets");
-  fs.innerHTML = h;
-  fs.querySelectorAll("input,select").forEach(el => el.addEventListener("input", () => { if(el.id.startsWith("m_")) syncDose(el.id.slice(2)); clearCaseHighlight(); run(); }));
+  $("fieldsets").innerHTML = h;
+  $("fieldsets").querySelectorAll("input,select").forEach(el => el.addEventListener("input", () => {
+    if (el.id.startsWith("m_")) syncDose(el.id.slice(2));
+    clearCaseHighlight(); syncSliders(); run();
+  }));
 }
-function syncDose(id){ const d = document.getElementById("d_"+id); if (d) d.disabled = !document.getElementById("m_"+id).checked; }
-
+function syncDose(id){ const d = $("d_"+id); if (d) d.disabled = !$("m_"+id).checked; }
 function getState(){
   const v = {};
-  LABS.forEach(g => g.f.forEach(f => { if (f.type!=="sex"){ const x = document.getElementById("i_"+f.id).value; v[f.id] = x==="" ? null : parseFloat(x); }}));
-  const c = {}; CONDS.forEach(([id]) => c[id] = document.getElementById("c_"+id).checked);
-  const m = {}; MEDS.forEach(g => g.m.forEach(x => {
-    if (document.getElementById("m_"+x.id).checked){ const d = document.getElementById("d_"+x.id); m[x.id] = d ? d.value : true; }
-  }));
-  return {v, sex: document.getElementById("i_sex").value, c, m};
+  LABS.forEach(g => g.f.forEach(f => { if (f.type!=="sex"){ const x = $("i_"+f.id).value; v[f.id] = x==="" ? null : parseFloat(x); }}));
+  const c = {}; CONDS.forEach(([id]) => c[id] = $("c_"+id).checked);
+  const m = {}; MEDS.forEach(g => g.m.forEach(x => { if ($("m_"+x.id).checked){ const d = $("d_"+x.id); m[x.id] = d ? d.value : true; } }));
+  return {v, sex: $("i_sex").value, c, m};
 }
-function setState(s){
-  LABS.forEach(g => g.f.forEach(f => { if (f.type!=="sex") document.getElementById("i_"+f.id).value = (s.v && s.v[f.id]!=null) ? s.v[f.id] : ""; }));
-  document.getElementById("i_sex").value = s.sex || "F";
-  CONDS.forEach(([id]) => document.getElementById("c_"+id).checked = !!(s.c && s.c[id]));
+function setState(s, opts){
+  LABS.forEach(g => g.f.forEach(f => { if (f.type!=="sex") $("i_"+f.id).value = (s.v && s.v[f.id]!=null) ? s.v[f.id] : ""; }));
+  $("i_sex").value = s.sex || "F";
+  CONDS.forEach(([id]) => $("c_"+id).checked = !!(s.c && s.c[id]));
   MEDS.forEach(g => g.m.forEach(x => {
-    const on = !!(s.m && s.m[x.id]);
-    document.getElementById("m_"+x.id).checked = on;
-    const d = document.getElementById("d_"+x.id);
+    const on = !!(s.m && s.m[x.id]); $("m_"+x.id).checked = on;
+    const d = $("d_"+x.id);
     if (d){ if (on && typeof s.m[x.id]==="string") d.value = s.m[x.id]; else d.selectedIndex = 0; d.disabled = !on; }
   }));
+  syncSliders();
+  if (opts && opts.reset){ resetSession(); }
   run();
 }
-
-/* Fictional teaching cases */
 function buildCases(){
-  const el = document.getElementById("cases");
-  el.innerHTML = CASES.map((c,i)=>`<button class="case" data-i="${i}" type="button"><b>${c.name}</b> · ${c.desc}</button>`).join("");
-  el.querySelectorAll(".case").forEach(b => b.onclick = () => { setState(CASES[b.dataset.i].s); el.querySelectorAll(".case").forEach(x=>x.classList.remove("on")); b.classList.add("on"); });
+  $("cases").innerHTML = CASES.map((c,i)=>`<button class="case" data-i="${i}" type="button"><b>${c.name}</b> · ${c.desc}</button>`).join("");
+  $("cases").querySelectorAll(".case").forEach(b => b.onclick = () => {
+    setState(CASES[b.dataset.i].s, {reset:true});
+    $("cases").querySelectorAll(".case").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  });
 }
 function clearCaseHighlight(){ document.querySelectorAll(".case").forEach(x=>x.classList.remove("on")); }
 
-let drpFilter = "all";
+/* ---------- What-if sliders ---------- */
+const SLIDERS = [
+  {id:"scr", l:"Creatinine", u:"µmol/L", min:40, max:450, st:5},
+  {id:"k", l:"Potassium", u:"mmol/L", min:2.5, max:7, st:0.1},
+  {id:"hba1c", l:"HbA1c", u:"%", min:5, max:14, st:0.1},
+  {id:"sbp", l:"Systolic BP", u:"mmHg", min:90, max:200, st:1},
+  {id:"ldl", l:"LDL-C", u:"mmol/L", min:0.8, max:7, st:0.1},
+  {id:"wt", l:"Weight", u:"kg", min:35, max:150, st:1},
+  {id:"age", l:"Age", u:"years", min:18, max:95, st:1}
+];
+function buildSliders(){
+  $("sliders").innerHTML = SLIDERS.map(s => `<div class="sl">
+      <div class="slh"><label for="s_${s.id}">${s.l}</label><output id="o_${s.id}"></output></div>
+      <input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.st}">
+    </div>`).join("");
+  SLIDERS.forEach(s => $("s_"+s.id).addEventListener("input", e => {
+    $("i_"+s.id).value = e.target.value; clearCaseHighlight(); syncSliders(); run();
+  }));
+}
+function syncSliders(){
+  SLIDERS.forEach(s => {
+    const raw = $("i_"+s.id).value, sl = $("s_"+s.id), out = $("o_"+s.id);
+    if (raw===""){ sl.value = (s.min+s.max)/2; sl.classList.add("unset"); out.innerHTML = `<span class="nm">not measured</span>`; }
+    else { sl.value = raw; sl.classList.remove("unset"); out.textContent = `${raw} ${s.u}`; }
+  });
+}
+
+/* ---------- Session: change tracking, applied fixes, guided mode ---------- */
+let prevTitles = null, changeMsg = null;
+let session = null;              // { baseState, baseDrps, steps:[{label, follow}] }
+let mode = "list", gIdx = 0, revealed = false, drpFilter = "all";
+let lastS = null, lastDrps = [];
+function resetSession(){ $("changeLine").innerHTML = ""; prevTitles = null; changeMsg = null; session = null; gIdx = 0; revealed = false; }
+
+function applyRecommendation(title){
+  const before = getState(), beforeDrps = lastDrps;
+  const res = applyFix(before, title); if (!res) return;
+  if (!session) session = { baseState: before, baseDrps: beforeDrps, steps: [] };
+  session.steps.push({ label: res.label, follow: res.follow, state: before });
+  changeMsg = `Applied: ${res.label}`;
+  setState(res.patient);
+  clearCaseHighlight();
+  revealed = false;
+}
+function undoLast(){
+  if (!session || !session.steps.length) return;
+  const st = session.steps.pop(); changeMsg = `Undone: ${st.label}`;
+  if (!session.steps.length) session = null;
+  setState(st.state); revealed = false;
+}
+function resetToOriginal(){
+  if (!session) return;
+  const base = session.baseState; session = null; changeMsg = "Back to the original prescription";
+  setState(base); revealed = false;
+}
+
+/* ---------- Rendering ---------- */
 function tile(k, v, sub, na){ return `<div class="tile ${na?"na":""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub||""}</div></div>`; }
+const sevL = {high:"High", mod:"Moderate", info:"Info"};
+function counts(list){ const c = {high:0, mod:0, info:0}; list.forEach(x => c[x.sev]++); return c; }
+function whyTable(w, showRule){
+  if (!w) return "";
+  return `<table class="why"><tr><th>Parameter</th><th>This patient</th>${showRule?"<th>Rule / threshold</th>":""}</tr>` +
+    w.t.map(r => `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td>${showRule?`<td>${esc(r[2])}</td>`:""}</tr>`).join("") + `</table>`;
+}
+function drpCard(x, isNew){
+  return `<div class="drp ${x.sev}">
+    <div class="t"><span class="tag sev ${x.sev}">${sevL[x.sev]}</span>${isNew?'<span class="tag new">New</span>':""}<b>${esc(x.title)}</b></div>
+    <div class="t"><span class="tag pc">${DOM[x.dom]}</span><span class="tag pc">${CAUSE[x.cause]}</span><span class="tag dz">${DZL[x.dz]}</span></div>
+    <div class="d">${x.detail}</div>
+    <div class="a"><b>Recommendation:</b> ${x.action}</div>
+    ${x.why ? `<details class="whyd"><summary>Why this flag?</summary>${whyTable(x.why,true)}<div class="next"><b>What would change it:</b> ${esc(x.why.next)}</div></details>` : ""}
+    <div class="foot"><span class="src">Basis: ${x.src}</span>${x.fix ? `<button class="btn sm apply" data-t="${esc(x.title)}" type="button">Apply: ${esc(x.fix)}</button>` : ""}</div>
+  </div>`;
+}
+function bindApply(root){ root.querySelectorAll("button.apply").forEach(b => b.onclick = () => applyRecommendation(b.dataset.t)); }
+
+function renderBA(drps){
+  const p = $("baPanel");
+  if (!session){ p.hidden = true; return; }
+  p.hidden = false;
+  const b = counts(session.baseDrps), a = counts(drps);
+  const now = new Set(drps.map(x=>x.title));
+  const resolved = session.baseDrps.filter(x => !now.has(x.title)).map(x => x.title);
+  const baseT = new Set(session.baseDrps.map(x=>x.title));
+  const added = drps.filter(x => !baseT.has(x.title)).map(x => x.title);
+  const follow = [...new Set(session.steps.flatMap(s => s.follow))];
+  const cell = (n, cls) => `<span class="cnt ${cls}">${n}</span>`;
+  p.innerHTML = `<div class="ph"><h3>Before → after</h3><div><button class="btn sm" id="undoBtn" type="button">Undo last</button> <button class="btn sm" id="resetBtn" type="button">Back to original</button></div></div>
+    <div class="bagrid">
+      <div><div class="k">Changes made</div><ol class="steps">${session.steps.map(s=>`<li>${esc(s.label)}</li>`).join("")}</ol></div>
+      <div><div class="k">Drug-related problems</div>
+        <div class="bacmp"><span>Before</span>${cell(b.high,"high")}${cell(b.mod,"mod")}${cell(b.info,"info")}</div>
+        <div class="bacmp"><span>After</span>${cell(a.high,"high")}${cell(a.mod,"mod")}${cell(a.info,"info")}</div>
+        ${resolved.length?`<div class="small ok">✓ Resolved: ${resolved.map(esc).join("; ")}</div>`:""}
+        ${added.length?`<div class="small warn">＋ New since the original: ${added.map(esc).join("; ")}</div>`:""}
+      </div>
+      <div><div class="k">Follow-up monitoring now needed</div><ul class="steps">${follow.length?follow.map(f=>`<li>${esc(f)}</li>`).join(""):"<li>None specific</li>"}</ul></div>
+    </div>
+    <p class="mrole" style="margin:8px 0 0">The simulator changes the medicines, not the lab values. BP, HbA1c and LDL-C only improve once they are re-measured at follow-up, so flags based on them stay until you move the sliders.</p>`;
+  $("undoBtn").onclick = undoLast; $("resetBtn").onclick = resetToOriginal;
+}
+
+function renderGuided(drps, s, req){
+  const v = $("guidedView");
+  const missing = req.filter(r => r.missing.length);
+  const steps = [];
+  if (missing.length) steps.push({intro:true});
+  drps.forEach(x => steps.push(x));
+  if (!steps.length){ v.innerHTML = `<div class="empty">No problems to review for this patient. Load a case or change some values.</div>`; return; }
+  if (gIdx >= steps.length) gIdx = steps.length - 1;
+  const st = steps[gIdx];
+  let body;
+  if (st.intro){
+    body = `<div class="gq">Before judging the prescription: <b>is the data good enough?</b></div>
+      <p>A safe review needs the right parameters. For this patient these are missing:</p>
+      <ul>${missing.map(r=>`<li><b>${esc(r.cond)}:</b> ${r.missing.map(k=>esc(PLAB[k]||k)).join(", ")}</li>`).join("")}</ul>
+      <p class="mrole">In practice, order these before (or alongside) changing medicines. A missing value can hide a problem.</p>`;
+  } else {
+    const x = st;
+    body = `<div class="gq">Look at these parameters. <b>What problem do you see, and what would you change?</b></div>
+      ${x.why ? whyTable(x.why, revealed) : `<p>${x.detail}</p>`}
+      ${revealed ? `<div class="reveal">${drpCard(x,false)}</div>` : `<button class="btn primary" id="revealBtn" type="button">Reveal the pharmacist's answer</button>`}`;
+  }
+  v.innerHTML = `<div class="gtop"><span class="gstep">Step ${gIdx+1} of ${steps.length}${st.intro?"":` · ${DZL[st.dz]}`}</span>
+      <div class="gprog"><i style="width:${Math.round(100*(gIdx+1)/steps.length)}%"></i></div></div>
+    <div class="gcard">${body}</div>
+    <div class="gnav"><button class="btn" id="gPrev" type="button" ${gIdx===0?"disabled":""}>← Previous</button>
+      <button class="btn" id="gNext" type="button" ${gIdx>=steps.length-1?"disabled":""}>Next →</button></div>`;
+  if ($("revealBtn")) $("revealBtn").onclick = () => { revealed = true; run(); };
+  $("gPrev").onclick = () => { gIdx--; revealed = false; run(); };
+  $("gNext").onclick = () => { gIdx++; revealed = false; run(); };
+  bindApply(v);
+}
+
 function run(){
   const s = getState(), d = derive(s);
+  lastS = s;
   // tiles
   let t = "";
   t += isNum(d.egfr) ? tile("eGFR (CKD-EPI 2021)", r0(d.egfr), `mL/min/1.73 m² · ${gStage(d.egfr)}`) : tile("eGFR","—","needs age, sex, creatinine",1);
@@ -257,50 +454,64 @@ function run(){
   t += isNum(d.bmi) ? tile("BMI", r1(d.bmi), "kg/m²") : tile("BMI","—","needs weight, height",1);
   if (s.c.dm) t += tile("HbA1c target", `<${d.a1cTarget}%`, d.a1cTarget===8 ? "relaxed: age ≥75 or hypoglycaemia" : "standard adult target");
   if (s.c.af) t += tile("CHA₂DS₂-VA", d.cha, d.chaAgeKnown ? (d.cha>=2?"anticoagulation recommended":d.cha===1?"consider anticoagulation":"low risk") : "age missing");
-  document.getElementById("tiles").innerHTML = t;
+  $("tiles").innerHTML = t;
   let note = "";
   if (isNum(d.egfr) && isNum(d.crcl)){
     const thr = [15,30,50].find(x => (d.egfr<x) !== (d.crcl<x));
     if (thr || Math.abs(d.egfr-d.crcl)/d.egfr > 0.25)
       note = `<div class="note"><b>eGFR and CrCl disagree</b> (${r0(d.egfr)} vs ${r0(d.crcl)}${thr?`; they fall either side of ${thr}`:""}). This is common in older or low-weight patients. Dose each drug by the measure its label uses: CrCl for DOACs, eGFR for metformin and SGLT2 inhibitors.</div>`;
   }
-  document.getElementById("divNote").innerHTML = note;
+  $("divNote").innerHTML = note;
 
   // completeness
   const req = requiredParams(s, d);
-  document.getElementById("comp").innerHTML = req.length ? req.map(r => {
+  $("comp").innerHTML = req.length ? req.map(r => {
     const pct = Math.round(100*(r.items.length-r.missing.length)/r.items.length);
     return `<div class="ln"><b>${r.cond}</b><div class="bar ${pct<100?"lowc":""}"><i style="width:${pct}%"></i></div><span>${r.items.length-r.missing.length}/${r.items.length}</span></div>` +
       (r.missing.length ? `<div class="miss">${r.missing.map(k=>`<span>${PLAB[k]||k}</span>`).join("")}</div>` : "");
   }).join("") : `<div class="empty">Tick at least one condition to see which parameters it requires.</div>`;
 
-  // DRPs
-  const all = analyse(s, d);
-  const counts = {high:0, mod:0, info:0}; all.forEach(x => counts[x.sev]++);
-  document.getElementById("sumrow").innerHTML = all.length
-    ? `<span class="cnt high">${counts.high} high</span><span class="cnt mod">${counts.mod} moderate</span><span class="cnt info">${counts.info} info</span>`
-    : "";
+  // DRPs + change tracking
+  const all = analyseFull(s, d); lastDrps = all;
+  const titles = new Set(all.map(x=>x.title));
+  let newT = new Set(), resolvedT = [];
+  if (prevTitles){
+    all.forEach(x => { if (!prevTitles.has(x.title)) newT.add(x.title); });
+    prevTitles.forEach(tt => { if (!titles.has(tt)) resolvedT.push(tt); });
+  }
+  prevTitles = titles;
+  let cl = "";
+  if (changeMsg) cl += `<div class="chg info">${esc(changeMsg)}</div>`;
+  if (resolvedT.length) cl += `<div class="chg ok">✓ Cleared: ${resolvedT.map(esc).join("; ")}</div>`;
+  if (newT.size) cl += `<div class="chg warn">＋ New: ${[...newT].map(esc).join("; ")}</div>`;
+  if (cl) $("changeLine").innerHTML = cl; // keep the last message visible until something changes
+  changeMsg = null;
+
+  const c = counts(all);
+  $("sumrow").innerHTML = all.length ? `<span class="cnt high">${c.high} high</span><span class="cnt mod">${c.mod} moderate</span><span class="cnt info">${c.info} info</span>` : "";
   const dzs = ["all", ...new Set(all.map(x=>x.dz))];
   if (!dzs.includes(drpFilter)) drpFilter = "all";
-  document.getElementById("drpFilter").innerHTML = all.length ? dzs.map(z=>`<button class="chip sm ${z===drpFilter?"on":""}" data-z="${z}">${z==="all"?"All":DZL[z]}</button>`).join("") : "";
+  $("drpFilter").innerHTML = all.length ? dzs.map(z=>`<button class="chip sm ${z===drpFilter?"on":""}" data-z="${z}">${z==="all"?"All":DZL[z]}</button>`).join("") : "";
   document.querySelectorAll("#drpFilter button").forEach(b => b.onclick = () => { drpFilter = b.dataset.z; run(); });
   const shown = all.filter(x => drpFilter==="all" || x.dz===drpFilter);
-  const sevL = {high:"High", mod:"Moderate", info:"Info"};
-  document.getElementById("drps").innerHTML = shown.length ? shown.map(x => `
-    <div class="drp ${x.sev}">
-      <div class="t"><span class="tag sev ${x.sev}">${sevL[x.sev]}</span><b>${x.title}</b></div>
-      <div class="t"><span class="tag pc">${DOM[x.dom]}</span><span class="tag pc">${CAUSE[x.cause]}</span><span class="tag dz">${DZL[x.dz]}</span></div>
-      <div class="d">${x.detail}</div>
-      <div class="a"><b>Recommendation:</b> ${x.action}</div>
-      <div class="src">Basis: ${x.src}</div>
-    </div>`).join("")
+  $("drps").innerHTML = shown.length ? shown.map(x => drpCard(x, newT.has(x.title))).join("")
     : `<div class="empty">${Object.values(s.c).some(Boolean) || Object.keys(s.m).length ? "No drug-related problems detected from the entered data. Check the completeness panel: a missing parameter can hide a problem." : "Load a case or enter patient data to begin."}</div>`;
+  bindApply($("drps"));
+
+  renderBA(all);
+  if (mode==="guided") renderGuided(all, s, req);
 }
 
-
-document.getElementById("clearBtn").onclick = () => { clearCaseHighlight(); setState({sex:"F", v:{}, c:{}, m:{}}); };
-buildForm(); buildCases();
-setState(CASES[0].s); document.querySelector(".case").classList.add("on");
+/* ---------- Init ---------- */
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode; gIdx = 0; revealed = false;
+  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x===b));
+  $("listView").hidden = mode!=="list"; $("guidedView").hidden = mode!=="guided";
+  run();
+});
+$("clearBtn").onclick = () => { clearCaseHighlight(); setState({sex:"F", v:{}, c:{}, m:{}}, {reset:true}); $("changeLine").innerHTML = ""; };
+buildForm(); buildSliders(); buildCases();
+setState(CASES[0].s, {reset:true}); document.querySelector(".case").classList.add("on");
 </script>
 </body>
 </html>
